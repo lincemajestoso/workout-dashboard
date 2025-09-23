@@ -141,3 +141,5 @@ def update_graph(muscle_slctd, exercise_slctd, variation_slctd):
 # ------------------------------------------------------------------------------
 if __name__ == '__main__':
     app.run_server(debug=True)
+
+
