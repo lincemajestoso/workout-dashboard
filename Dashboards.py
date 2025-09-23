@@ -1,6 +1,7 @@
 import pandas as pd
 import plotly.express as px
 from dash import Dash, dcc, html, Input, Output
+pip install gunicorn
 
 
 app = Dash(__name__)
@@ -141,3 +142,4 @@ def update_graph(muscle_slctd, exercise_slctd, variation_slctd):
 # ------------------------------------------------------------------------------
 if __name__ == '__main__':
     app.run_server(debug=True)
+
