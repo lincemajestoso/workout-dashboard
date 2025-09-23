@@ -4,3 +4,5 @@ Future implementations:
 1. Date slicer for easy timeline selection
 2. Additional KPIs such as ratio of rest days vs. workout days
 3. Aesthetic improvement
+
+As workouts are still recorded manually, data is still not up to date, and will be progressively updated until present day.
