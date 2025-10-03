@@ -24,18 +24,22 @@ app.layout = html.Div([
         html.H3('Muscle Group'),
         dcc.Dropdown(
             id='muscle-group-dropdown',
-            options=[{'label': m, 'value': m} for m in dfx['muscle_group'].unique()],
+            options=[{'label': m, 'value': m} for m in dfx['muscle_group'].unique()]
 
         ),
         html.H3('Exercise name',
                 ),
         dcc.Dropdown(
             id='exercise-dropdown',
+            options=[{'label': e, 'value': e} for e in dfx['exercise_name'].unique()]
         ),
         html.H3('Exercise variation'),
         dcc.Dropdown(
             id='variation-dropdown'
         ),
+        html.H3('Equipment used'),
+        dcc.Dropdown(
+            id='equipment-dropdown')
     ],
     style={'margin-bottom': '20px'}),
 
@@ -60,26 +64,90 @@ app.layout = html.Div([
 # -----------------
 # Exercise filters callbacks
 
+# ---- Muscle Group Options ----
 @app.callback(
-    Output('exercise-dropdown', 'options'),
-    [Input('muscle-group-dropdown', 'value')]
+    Output("muscle-group-dropdown", "options"),
+    [
+        Input("exercise-dropdown", "value"),
+        Input("equipment-dropdown", "value"),
+        Input("variation-dropdown", "value")
+    ]
 )
-def update_options_exercise(selected_muscle_group):
-    if selected_muscle_group is None:
-        return []
-    filtered = dfx[dfx['muscle_group'] == selected_muscle_group]
-    return [{'label': e, 'value': e} for e in filtered['exercise_name'].unique()]
+def update_muscle_options(exercise_slctd, equipment_slctd, variation_slctd):
+    dff = dfx.copy()
+    if exercise_slctd:
+        dff = dff[dff["exercise_name"] == exercise_slctd]
+    if equipment_slctd:
+        dff = dff[dff["equipment"] == equipment_slctd]
+    if variation_slctd:
+        dff = dff[dff["variation"] == variation_slctd]
 
+    return [{"label": m, "value": m} for m in sorted(dff["muscle_group"].dropna().unique())]
+
+
+# ---- Exercise Options ----
 @app.callback(
-    Output('variation-dropdown', 'options'),
-    [Input('exercise-dropdown', 'value')]
+    Output("exercise-dropdown", "options"),
+    [
+        Input("muscle-group-dropdown", "value"),
+        Input("equipment-dropdown", "value"),
+        Input("variation-dropdown", "value")
+    ]
 )
+def update_exercise_options(muscle_slctd, equipment_slctd, variation_slctd):
+    dff = dfx.copy()
+    if muscle_slctd:
+        dff = dff[dff["muscle_group"] == muscle_slctd]
+    if equipment_slctd:
+        dff = dff[dff["equipment"] == equipment_slctd]
+    if variation_slctd:
+        dff = dff[dff["variation"] == variation_slctd]
 
-def update_options_variation(selected_exercise_name):
-    if selected_exercise_name is None:
-        return []
-    filtered = dfx[dfx['exercise_name'] == selected_exercise_name]
-    return [{'label': v, 'value': v} for v in filtered['variation'].unique()]
+    return [{"label": e, "value": e} for e in sorted(dff["exercise_name"].dropna().unique())]
+
+
+# ---- Equipment Options ----
+@app.callback(
+    Output("equipment-dropdown", "options"),
+    [
+        Input("muscle-group-dropdown", "value"),
+        Input("exercise-dropdown", "value"),
+        Input("variation-dropdown", "value")
+    ]
+)
+def update_equipment_options(muscle_slctd, exercise_slctd, variation_slctd):
+    dff = dfx.copy()
+    if muscle_slctd:
+        dff = dff[dff["muscle_group"] == muscle_slctd]
+    if exercise_slctd:
+        dff = dff[dff["exercise_name"] == exercise_slctd]
+    if variation_slctd:
+        dff = dff[dff["variation"] == variation_slctd]
+
+    return [{"label": eq, "value": eq} for eq in sorted(dff["equipment"].dropna().unique())]
+
+
+# ---- Variation Options ----
+@app.callback(
+    Output("variation-dropdown", "options"),
+    [
+        Input("muscle-group-dropdown", "value"),
+        Input("exercise-dropdown", "value"),
+        Input("equipment-dropdown", "value")
+    ]
+)
+def update_variation_options(muscle_slctd, exercise_slctd, equipment_slctd):
+    dff = dfx.copy()
+    if muscle_slctd:
+        dff = dff[dff["muscle_group"] == muscle_slctd]
+    if exercise_slctd:
+        dff = dff[dff["exercise_name"] == exercise_slctd]
+    if equipment_slctd:
+        dff = dff[dff["equipment"] == equipment_slctd]
+
+    return [{"label": v, "value": v} for v in sorted(dff["variation"].dropna().unique())]
+
+
 
 # ------------------------------------------------------------------------------
 # Connect the Plotly graphs with Dash Components
@@ -92,15 +160,16 @@ def update_options_variation(selected_exercise_name):
      ],
     [Input(component_id='muscle-group-dropdown', component_property='value'),
      Input(component_id='exercise-dropdown', component_property='value'),
-     Input(component_id='variation-dropdown', component_property='value')]
+     Input(component_id='variation-dropdown', component_property='value'),
+     Input(component_id='equipment-dropdown', component_property='value')]
 )
 
-def update_graph(muscle_slctd, exercise_slctd, variation_slctd):
+def update_graph(muscle_slctd, exercise_slctd, variation_slctd, equipment_slctd):
 
-    if all(slctd is None for slctd in [muscle_slctd, exercise_slctd, variation_slctd]):
-        container = f'Data displayed for all exercises. Select muscle, exercise and variation variables to filter data.'
+    if all(slctd is None for slctd in [muscle_slctd, exercise_slctd, variation_slctd, equipment_slctd]):
+        container = f'Data displayed for all exercises. Select variables to filter data.'
     else:
-        container = f'The exercise chosen by user was: {muscle_slctd}, {exercise_slctd}, {variation_slctd}'
+        container = f'The selection currently being displayed is: {muscle_slctd}, {exercise_slctd}, {variation_slctd}, {equipment_slctd}'
 
     dff = dfx.copy()
     if muscle_slctd is not None:
@@ -109,6 +178,8 @@ def update_graph(muscle_slctd, exercise_slctd, variation_slctd):
         dff = dff[dff['exercise_name'] == exercise_slctd]
     if variation_slctd is not None:
         dff = dff[dff['variation'] == variation_slctd]
+    if equipment_slctd is not None:
+        dff = dff[dff['equipment'] == equipment_slctd]
 
     if dff.empty:
         card_pr = html.H4('PR: -')
@@ -140,6 +211,6 @@ def update_graph(muscle_slctd, exercise_slctd, variation_slctd):
 
 # ------------------------------------------------------------------------------
 if __name__ == '__main__':
-    app.run_server(debug=True)
+    app.run(debug=True)
 
 
