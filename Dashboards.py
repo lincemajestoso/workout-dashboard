@@ -21,7 +21,7 @@ dfx['total_weight_moved'] = dfx['weight_kg'] * dfx['sets'] * dfx['reps']
 # - Filters -
 app.layout = html.Div([
     html.H1('Workout Data Dashboard (Pedro Gonçalves)'),
-    html.H4('This project compiles all workout data collected from June 17th 2025 until the most recent possible day (not up-to-date at the moment), in order to gather insights about performance and personal bests, by measuring total weight moved.'),
+    html.P('This project compiles all workout data collected from June 17th 2025 until the most recent possible day (not up-to-date at the moment), in order to gather insights about performance and personal bests, by measuring total weight moved.'),
     html.Div([
 
         html.H3('Muscle Group'),
