@@ -20,28 +20,39 @@ dfx['total_weight_moved'] = dfx['weight_kg'] * dfx['sets'] * dfx['reps']
 
 # - Filters -
 app.layout = html.Div([
+    html.H1('Workout Data Dashboard (Pedro Gonçalves)'),
+    html.H4('This project compiles all workout data collected from June 17th 2025 until the most recent possible day (not up-to-date at the moment), in order to gather insights about performance and personal bests, by measuring total weight moved.'),
     html.Div([
+
         html.H3('Muscle Group'),
         dcc.Dropdown(
             id='muscle-group-dropdown',
-            options=[{'label': m, 'value': m} for m in dfx['muscle_group'].unique()]
+            options=[{'label': m, 'value': m} for m in dfx['muscle_group'].unique()],
+            style={'flex': '1'}
 
         ),
         html.H3('Exercise name',
                 ),
         dcc.Dropdown(
             id='exercise-dropdown',
-            options=[{'label': e, 'value': e} for e in dfx['exercise_name'].unique()]
+            style={'flex': '1'}
         ),
         html.H3('Exercise variation'),
         dcc.Dropdown(
-            id='variation-dropdown'
+            id='variation-dropdown',
+            style={'flex': '1'}
         ),
         html.H3('Equipment used'),
         dcc.Dropdown(
-            id='equipment-dropdown')
+            id='equipment-dropdown',
+            style={'flex': '1'})
     ],
-    style={'margin-bottom': '20px'}),
+        style={
+            "display": "flex",
+            "gap": "10px",
+            "alignItems": "center",
+            "marginBottom": "20px"
+        }),
 
     # - KPI Cards -
 
